@@ -1,0 +1,57 @@
+<% layout('layouts/boilerplate') %>
+<div id="cluster-map"></div>
+    <h1>Campground !!!!</h1>
+    <div>
+        <a href="/campgrounds/new">Add New</a>
+    </div>
+
+
+    <% for(let campground of campgrounds) { %>
+        <div class="card mb-3" >
+            <div class="row">
+                <div class="col-md-4">
+                    <% if(campground.images && campground.images.length) { %>
+                        <img class="img-fluid" alt="" src="<%= campground.images[campground.images.length - 1].url %>">
+                        <% } else { %>
+                            <img class="img-fluid" alt=""
+                                src="https://images.unsplash.com/photo-1506744038136-46273834b3fb">
+                            <% } %>
+                </div>
+                <div class="col-md-8">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <%= campground.title %>
+                        </h5>
+                        <p class="card-text">
+                            <%= campground.description %>
+                        </p>
+                        <p class="card-text">
+                            <small class="text-muted">
+                                <%= campground.location %>
+                            </small>
+                        </p>
+                        <a href="/campgrounds/<%= campground._id %>" class="btn btn-primary">View <%= campground.title
+                                %></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <% } %>
+
+
+
+<%- "<script>" %>
+const maptilerApiKey = "<%- process.env.MAPTILER_API_KEY %>";
+const campgrounds = {
+  type: "FeatureCollection",
+  features: <%- JSON.stringify(
+    campgrounds.map(campground => ({
+      type: "Feature",
+      geometry: campground.geometry,
+      properties: { popUpMarkup: campground?.properties?.popUpMarkup }
+    }))
+  ) %>
+};
+<%- "</script>" %>
+
+<script src="/javascripts/clusterMap.js"></script>
